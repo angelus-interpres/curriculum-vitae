@@ -22,7 +22,7 @@
     --bg: #17181b; --text: #e7e3da; --muted: #9d978c; --accent: #e3a48d; --rule: #2e3035;
     color-scheme: dark;
   }
-  @media (prefers-color-scheme: dark) {
+  @media screen and (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
       --bg: #17181b; --text: #e7e3da; --muted: #9d978c; --accent: #e3a48d; --rule: #2e3035;
       color-scheme: dark;
@@ -30,7 +30,7 @@
   }
   * { box-sizing: border-box; }
   html { background: var(--bg); }
-  @media (min-width: 800px) { html { font-size: 115%; } }
+  @media screen and (min-width: 800px) { html { font-size: 115%; } }
   body {
     margin: 0 auto; max-width: 46rem; padding: 1.5rem 1.25rem 4rem;
     background: var(--bg); color: var(--text);
@@ -72,21 +72,43 @@
   footer { margin-top: 3rem; padding-top: .8rem; border-top: 1px solid var(--rule);
            color: var(--muted); font-size: .85rem; }
 
+  main { overflow-wrap: anywhere; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .bar nav a { padding-block: .28rem; }
+  .tools button { min-width: 2.3rem; min-height: 2.3rem; }
+  .back { float: right; line-height: 2.15rem; font-style: normal; padding: 0 .4rem; font-size: 1.1rem; text-decoration: none; color: var(--muted); }
+  .back:hover { color: var(--accent); }
+  @media screen and (max-width: 44rem) {
+    body { padding: 1rem clamp(1rem, 5vw, 1.5rem) 2rem; }
+    .bar { margin-bottom: 1.6rem; align-items: flex-start; }
+    .bar nav { flex: 1 1 14rem; gap: .05rem .85rem; font-size: 1rem; }
+    h1 { font-size: clamp(1.7rem, 6vw, 2rem); text-wrap: balance; }
+    h2 { margin-top: 1.8rem; }
+    ol, ul { padding-left: 1.15rem; }
+    li { margin-block: .55rem; }
+  }
   @media print {
-    :root, :root[data-theme="dark"] { --bg: #fff; --text: #000; --muted: #444; --accent: #000; --rule: #bbb; }
-    body { max-width: none; padding: 0; font-size: 11pt; }
-    .bar, footer { display: none; }
+    @page { size: A4; margin: 15mm 17mm; }
+    :root, :root[data-theme="dark"] {
+      --bg: white; --text: black; --muted: #393939; --accent: black; --rule: #aaa;
+      color-scheme: light; font-size: 11pt;
+    }
+    body { max-width: none; padding: 0; font-size: 11pt; line-height: 1.23; transition: none; }
+    .bar, footer, .back { display: none; }
     a { text-decoration: none; }
-    h2 { margin-top: 1.4rem; break-after: avoid; }
-    h3 { break-after: avoid; }
-    li { break-inside: avoid; }
-    @page { margin: 1.8cm 2cm; }
+    h1 { font-size: 19pt; margin-bottom: 2pt; }
+    h2 { margin: 11pt 0 5pt; padding-bottom: 1pt; font-size: 15pt; }
+    h3 { margin: 9pt 0 4pt; font-size: 9pt; }
+    h1, h2, h3 { break-after: avoid; break-inside: avoid; }
+    p, ul, ol { margin: 4pt 0; orphans: 2; widows: 2; }
+    li { margin: 3pt 0; break-inside: avoid; }
+    h1 + p, h1 + p + p { break-after: avoid; }
   }
 </style>
 </head>
-<body>
+<body id="top">
   <div class="bar">
-    <nav id="nav"></nav>
+    <nav id="nav" aria-label="Разделы резюме"></nav>
     <div class="tools">
       <button id="pdf" type="button" title="Печать или сохранение в PDF">PDF</button>
       <button id="theme" type="button" title="Тёмная / светлая тема">☾</button>
@@ -97,7 +119,7 @@
 {{ content }}
   </main>
 
-  <footer>Обновлено {{ site.time | date: "%d.%m.%Y" }}</footer>
+  <footer><a href="#top">К началу ↑</a> · Обновлено {{ site.time | date: "%d.%m.%Y" }}</footer>
 
 <script>
   // Оглавление собирается само из заголовков разделов (## …)
@@ -105,8 +127,12 @@
   document.querySelectorAll('main h2').forEach(function (h, i) {
     if (!h.id) h.id = 's' + (i + 1);
     var a = document.createElement('a');
-    a.href = '#' + h.id; a.textContent = h.textContent;
+    a.href = '#' + encodeURIComponent(h.id); a.textContent = h.textContent;
     nav.appendChild(a);
+    var back = document.createElement('a');
+    back.href = '#top'; back.className = 'back'; back.textContent = '↑';
+    back.setAttribute('aria-label', 'К оглавлению');
+    h.prepend(back);
   });
 
   // Тёмная / светлая тема
@@ -114,7 +140,7 @@
   function current() {
     return root.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
   }
-  function label() { btn.textContent = current() === 'dark' ? '☀' : '☾'; }
+  function label() { btn.setAttribute("aria-label", current() === "dark" ? "Включить светлую тему" : "Включить тёмную тему"); btn.textContent = current() === 'dark' ? '☀' : '☾'; }
   btn.addEventListener('click', function () {
     var t = current() === 'dark' ? 'light' : 'dark';
     root.dataset.theme = t;
